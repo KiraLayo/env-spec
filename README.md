@@ -59,7 +59,7 @@ D:\EnvSpec\scripts\sync-env.ps1 -Detect
 
 | 组件 | 说明 |
 |---|---|
-| **scoop** | main bucket 走 scoop-cn 镜像;应用清单见 `scoop\apps.txt` |
+| **scoop** | 本体走 gh-proxy 换源、main bucket 走 scoop-cn 镜像(见 `scoop\scoop-config.md`);应用清单见 `scoop\apps.txt` |
 | **git-bash** | oh-my-posh(atomic)+ fzf + 别名 + scoop 函数 |
 | **PowerShell 7 / 5.1** | 同一份 profile 内容(Oh My Posh + PSReadLine + fzf) |
 | **oh-my-posh** | **使用内置主题 `atomic`,无需同步任何配置文件**;如要自定义,把主题存到 `~/.config/oh-my-posh/` 再引用 |

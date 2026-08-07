@@ -73,6 +73,12 @@ if ($buckets -notmatch 'main') {
   Write-Host '[2/8] 添加 main bucket(镜像)' -ForegroundColor Yellow
   scoop bucket add main 'https://gh-proxy.org/https://github.com/duzyn/scoop-cn.git'
 } else { Write-Host '[2/8] main bucket 已存在,跳过' -ForegroundColor Green }
+# 换源:scoop 本体仓库走 gh-proxy(与当前机器一致,见 scoop\scoop-config.md)
+$curRepo = scoop config scoop_repo 2>$null
+if ($curRepo -ne 'https://gh-proxy.org/https://github.com/ScoopInstaller/Scoop.git') {
+  scoop config scoop_repo 'https://gh-proxy.org/https://github.com/ScoopInstaller/Scoop.git'
+  Write-Host '  已设置 scoop_repo(gh-proxy 换源)' -ForegroundColor Yellow
+} else { Write-Host '  scoop_repo 已是 gh-proxy 换源,跳过' -ForegroundColor Green }
 
 # ── 3. 按清单安装应用 ──────────────────────────────────────────────────────
 $appsFile = Join-Path $repo 'scoop\apps.txt'
