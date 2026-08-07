@@ -67,7 +67,6 @@ D:\EnvSpec\scripts\sync-env.ps1 -Detect
 | **uv(python)** | python 3.14.7;配置固化为 `uv\uv.toml` |
 | **npm** | 全局包清单见 `npm\global-packages.txt`(当前仅 corepack、@firecrawl/anydoc) |
 | **git** | 全局身份/credential 见 `git\.gitconfig` |
-| **SSH** | `~/.ssh/config` 含内网服务器信息,**不入库**,迁移时手动拷贝 |
 
 ## 迁移到新电脑
 
@@ -145,11 +144,10 @@ D:\EnvSpec\scripts\install-context-menu.ps1
 # 重开终端,验证 nvm / node / uv / python / oh-my-posh 提示符
 ```
 
-> SSH 密钥与 `~/.ssh/config` 需手动拷贝(敏感,不入库)。
 > 新机器上的应用清单类文件(scp 后)可重新生成:`scoop list > scoop\apps.txt`、`code --list-extensions > vscode\extensions.txt`。
 
 ## 维护约定
 
 - **同步方向:以实际生效配置为准**。在 UI/终端里改配置后,运行 `sync-env.ps1` 拉取回仓库并 `git commit`。
 - 配置变更走 git 历史,可随时回滚。
-- `.reasonix/`、`*.backup-*` 与敏感文件(`.ssh/`)已被 `.gitignore` 排除,不入库。
+- `.reasonix/`、`*.backup-*` 已被 `.gitignore` 排除,不入库。
