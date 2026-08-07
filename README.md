@@ -1,7 +1,7 @@
 # EnvSpec — 开发运维环境配置
 
 个人 Windows 开发环境配置仓库(dotfiles),集中管理、备份和复刻终端与开发运维工具配置。
-组件:scoop、git-bash、PowerShell 5.1/7、oh-my-posh、Windows Terminal、VS Code、nvm(node)、uv(python)、npm。
+组件:scoop、git-bash、PowerShell 5.1/7、oh-my-posh、Windows Terminal、VS Code、nvm(node)、uv(python)、npm、git。
 
 ## 目录结构
 
@@ -15,21 +15,22 @@ EnvSpec\
 ├── powershell\                # PowerShell profile
 │   ├── profile.ps1                # PS7(实际位置:D:\Users\HiWin10\Documents\PowerShell\)
 │   └── profile-ps5.1.ps1          # PS5.1(实际位置:C:\Users\HiWin10\Documents\WindowsPowerShell\)
-├── git-bash\                  # git-bash 配置
-│   ├── .bashrc                    # → C:\Users\HiWin10\.bashrc
-│   └── .bash_profile              # → C:\Users\HiWin10\.bash_profile
+├── git-bash\                  # git-bash 配置 → C:\Users\HiWin10\.bashrc / .bash_profile
+├── git\                       # .gitconfig(全局 git 配置:身份、credential、safe.directory)
 ├── windows-terminal\          # settings.json → D:\Scoop\apps\windows-terminal\current\settings\settings.json
-├── vscode\                    # settings.json → %APPDATA%\Code\User\settings.json
-├── npm\                       # .npmrc(镜像源等)→ C:\Users\HiWin10\.npmrc
+├── vscode\                    # settings.json + extensions.txt(扩展清单)
+├── npm\                       # .npmrc(镜像源)+ global-packages.txt(全局包清单)
 ├── nvm\                       # settings.txt(root/arch/proxy)→ D:\Scoop\persist\nvm\settings.txt
 ├── uv\                        # uv.toml(固化 UV_* 环境变量)→ %APPDATA%\uv\uv.toml
+├── scoop\                     # apps.txt / buckets.txt(应用与 bucket 清单)
+├── env\                       # env-vars.md(开发相关环境变量清单)
 ├── README.md / README-gitbash-terminal.md / config-compare.md
 └── reasonix.toml              # Reasonix agent 本地配置
 ```
 
 ## 配置同步脚本(sync-env.ps1)
 
-覆盖全部 9 个配置文件,支持双向同步:
+覆盖 **10 个配置文件**的双向同步:
 
 ```powershell
 # 拉取(默认):实际生效配置 → EnvSpec,保持仓库 = 当前真相(改完配置后跑)
@@ -46,21 +47,81 @@ D:\EnvSpec\scripts\sync-env.ps1 -List
 ```
 
 > 脚本内含 `$live` 映射表,换机器时只需更新该表。
+> 清单类文件(extensions.txt / apps.txt / global-packages.txt)为只读参考,不在同步映射内。
 
 ## 组件要点
 
 | 组件 | 说明 |
 |---|---|
-| **scoop** | 0.5.3,main bucket,`D:\Scoop` |
+| **scoop** | main bucket 走 scoop-cn 镜像;应用清单见 `scoop\apps.txt` |
 | **git-bash** | oh-my-posh(atomic)+ fzf + 别名 + scoop 函数 |
-| **PowerShell 7 / 5.1** | 同一份 profile 内容(Oh My Posh + PSReadLine + fzf),两个 shell 各占一目录文件 |
-| **oh-my-posh** | 29.x,内置主题 `atomic`(`--config atomic`),无需配置文件 |
-| **nvm(node)** | nvm-windows 管理 node v24.19.0,`NVM_HOME`/`NVM_SYMLINK` 指向 scoop persist 目录 |
-| **uv(python)** | 管理 python 3.14.7,配置通过 UV_* 环境变量(已固化为 `uv\uv.toml`) |
-| **npm** | 用户级 `.npmrc` 配置镜像源 |
+| **PowerShell 7 / 5.1** | 同一份 profile 内容(Oh My Posh + PSReadLine + fzf) |
+| **oh-my-posh** | **使用内置主题 `atomic`,无需同步任何配置文件**;如要自定义,把主题存到 `~/.config/oh-my-posh/` 再引用 |
+| **nvm(node)** | node v24.19.0;`NVM_HOME`/`NVM_SYMLINK` 见 `env\env-vars.md` |
+| **uv(python)** | python 3.14.7;配置固化为 `uv\uv.toml` |
+| **npm** | 全局包清单见 `npm\global-packages.txt`(当前仅 corepack、@firecrawl/anydoc) |
+| **git** | 全局身份/credential 见 `git\.gitconfig` |
+| **SSH** | `~/.ssh/config` 含内网服务器信息,**不入库**,迁移时手动拷贝 |
+
+## 迁移到新电脑
+
+**第 1 步:准备基础工具**
+```powershell
+# 安装 git(或直接拷贝 EnvSpec 目录)
+winget install Git.Git
+# 安装 scoop
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+# 配置镜像 bucket(与当前机器一致)
+scoop bucket add main https://gh-proxy.org/https://github.com/duzyn/scoop-cn.git
+```
+
+**第 2 步:安装工具(按 `scoop\apps.txt` 清单)**
+```powershell
+scoop install 7zip git fzf oh-my-posh windows-terminal uv nvm scoop-search JetBrainsMono-NF-Mono
+# 其余按需:scoop install claude-code codex pandoc ...
+```
+
+**第 3 步:放置 EnvSpec 并应用配置**
+```powershell
+# 1) 拷贝 EnvSpec 到 D:\EnvSpec
+# 2) 修改 scripts\sync-env.ps1 顶部的 $live 表(用户名/盘符可能不同)
+# 3) 应用全部配置
+D:\EnvSpec\scripts\sync-env.ps1 -Apply
+# 4) 写回 uv 环境变量(若沿用 scoop persist 布局)
+D:\EnvSpec\scripts\sync-env.ps1 -Apply -SetUvEnv
+```
+
+**第 4 步:环境变量与 node**
+```powershell
+# 按 env\env-vars.md 设置用户环境变量(NVM_HOME / NVM_SYMLINK 必需)
+[Environment]::SetEnvironmentVariable('NVM_HOME','D:\Scoop\apps\nvm\current','User')
+[Environment]::SetEnvironmentVariable('NVM_SYMLINK','D:\Scoop\persist\nvm\nodejs\nodejs','User')
+# 安装 node 并激活(版本见 nvm list 记录,当前 24.19.0)
+nvm install 24.19.0
+nvm use 24.19.0
+```
+
+**第 5 步:VS Code 扩展与 npm 全局包**
+```powershell
+# 按 vscode\extensions.txt 逐个安装
+Get-Content D:\EnvSpec\vscode\extensions.txt | ForEach-Object { code --install-extension $_ }
+# 按 npm\global-packages.txt 安装全局包
+npm i -g corepack
+```
+
+**第 6 步:收尾**
+```powershell
+# 注册 WT 右键菜单(管理员)
+D:\EnvSpec\scripts\install-context-menu.ps1
+# 重开终端,验证 nvm / node / uv / python / oh-my-posh 提示符
+```
+
+> SSH 密钥与 `~/.ssh/config` 需手动拷贝(敏感,不入库)。
+> 新机器上的应用清单类文件(scp 后)可重新生成:`scoop list > scoop\apps.txt`、`code --list-extensions > vscode\extensions.txt`。
 
 ## 维护约定
 
 - **同步方向:以实际生效配置为准**。在 UI/终端里改配置后,运行 `sync-env.ps1` 拉取回仓库并 `git commit`。
 - 配置变更走 git 历史,可随时回滚。
-- `.reasonix/` 与 `*.backup-*` 已被 `.gitignore` 排除,不入库。
+- `.reasonix/`、`*.backup-*` 与敏感文件(`.ssh/`)已被 `.gitignore` 排除,不入库。

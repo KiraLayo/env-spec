@@ -1,0 +1,11 @@
+[safe]
+	directory = *
+[credential "http://192.168.98.34:33000"]
+	provider = generic
+[user]
+	email = kiralayo_wqz@163.com
+	name = qizheng.wen
+[credential "http://gitea.sgorpio.org"]
+	provider = generic
+[credential "http://192.168.98.209:3000"]
+	provider = generic

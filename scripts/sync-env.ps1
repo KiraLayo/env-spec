@@ -47,6 +47,7 @@ $live = @{
   'powershell\profile-ps5.1.ps1'   = "$env:USERPROFILE\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1"
   'git-bash\.bashrc'               = "$env:USERPROFILE\.bashrc"
   'git-bash\.bash_profile'         = "$env:USERPROFILE\.bash_profile"
+  'git\.gitconfig'                 = "$env:USERPROFILE\.gitconfig"
   'windows-terminal\settings.json' = 'D:\Scoop\apps\windows-terminal\current\settings\settings.json'
   'vscode\settings.json'           = "$env:APPDATA\Code\User\settings.json"
   'npm\.npmrc'                     = "$env:USERPROFILE\.npmrc"
