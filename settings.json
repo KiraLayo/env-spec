@@ -1,0 +1,179 @@
+{
+    "$help": "https://aka.ms/terminal-documentation",
+    "$schema": "https://aka.ms/terminal-profiles-schema",
+    "actions": 
+    [
+        {
+            "command": 
+            {
+                "action": "copy",
+                "singleLine": false
+            },
+            "keys": "ctrl+c"
+        },
+        {
+            "command": "paste",
+            "keys": "ctrl+v"
+        },
+        {
+            "command": "find",
+            "keys": "ctrl+shift+f"
+        },
+        {
+            "command": 
+            {
+                "action": "splitPane",
+                "split": "horizontal"
+            },
+            "keys": "alt+shift+-"
+        },
+        {
+            "command": 
+            {
+                "action": "splitPane",
+                "split": "vertical"
+            },
+            "keys": "alt+shift+\\"
+        },
+        {
+            "command": 
+            {
+                "action": "togglePaneZoom"
+            },
+            "keys": "alt+shift+enter"
+        },
+        {
+            "command": 
+            {
+                "action": "closePane"
+            },
+            "keys": "ctrl+shift+w"
+        },
+        {
+            "command": 
+            {
+                "action": "moveFocus",
+                "direction": "left"
+            },
+            "keys": "alt+left"
+        },
+        {
+            "command": 
+            {
+                "action": "moveFocus",
+                "direction": "right"
+            },
+            "keys": "alt+right"
+        },
+        {
+            "command": 
+            {
+                "action": "moveFocus",
+                "direction": "up"
+            },
+            "keys": "alt+up"
+        },
+        {
+            "command": 
+            {
+                "action": "moveFocus",
+                "direction": "down"
+            },
+            "keys": "alt+down"
+        },
+        {
+            "command": "quakeMode",
+            "keys": "win+`"
+        }
+    ],
+    "copyFormatting": "none",
+    "copyOnSelect": false,
+    "defaultProfile": "{03990a45-37a0-4fc8-a5f5-0ec12443dd25}",
+    "newTabMenu": 
+    [
+        {
+            "type": "remainingProfiles"
+        }
+    ],
+    "profiles": 
+    {
+        "defaults": 
+        {
+            "font": 
+            {
+                "face": "JetBrainsMono NFM",
+                "size": 11
+            },
+            "useAcrylic": true,
+            "acrylicOpacity": 0.75,
+            "colorScheme": "Catppuccin Mocha",
+            "cursorShape": "bar",
+            "padding": "10",
+            "scrollbarState": "hidden",
+            "antialiasingMode": "grayscale"
+        },
+        "list": 
+        [
+            {
+                "commandline": "D:\\Scoop\\apps\\git\\current\\bin\\bash.exe --login -i",
+                "guid": "{03990a45-37a0-4fc8-a5f5-0ec12443dd25}",
+                "hidden": false,
+                "icon": "D:\\Scoop\\apps\\git\\current\\usr\\share\\git\\git-for-windows.ico",
+                "name": "Git Bash",
+                "startingDirectory": "%USERPROFILE%",
+                "tabColor": "#A6E3A1"
+            },
+            {
+                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                "guid": "{86ddca9e-491c-4809-bb5c-5e7f14e2f9bb}",
+                "hidden": false,
+                "name": "PowerShell Admin",
+                "tabColor": "#F38BA8",
+                "elevate": true,
+                "icon": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+            },
+            {
+                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+                "hidden": false,
+                "name": "Windows PowerShell",
+                "tabColor": "#89B4FA",
+                "icon": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+            },
+            {
+                "commandline": "%SystemRoot%\\System32\\cmd.exe",
+                "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
+                "hidden": false,
+                "name": "\u547d\u4ee4\u63d0\u793a\u7b26",
+                "tabColor": "#F9E2AF"
+            }
+        ]
+    },
+    "schemes": 
+    [
+        {
+            "background": "#1E1E2E",
+            "black": "#45475A",
+            "blue": "#89B4FA",
+            "brightBlack": "#585B70",
+            "brightBlue": "#89B4FA",
+            "brightCyan": "#94E2D5",
+            "brightGreen": "#A6E3A1",
+            "brightPurple": "#F5C2E7",
+            "brightRed": "#F38BA8",
+            "brightWhite": "#A6ADC8",
+            "brightYellow": "#F9E2AF",
+            "cursorColor": "#F5E0DC",
+            "cyan": "#94E2D5",
+            "foreground": "#CDD6F4",
+            "green": "#A6E3A1",
+            "name": "Catppuccin Mocha",
+            "purple": "#F5C2E7",
+            "red": "#F38BA8",
+            "selectionBackground": "#585B70",
+            "white": "#BAC2DE",
+            "yellow": "#F9E2AF"
+        }
+    ],
+    "themes": []
+}

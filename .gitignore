@@ -1,0 +1,5 @@
+# Reasonix 会话元数据
+.reasonix/
+
+# 配置备份(apply 脚本生成的 *.backup-*)
+*.backup-*

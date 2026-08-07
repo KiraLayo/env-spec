@@ -1,0 +1,52 @@
+{
+  "workbench.iconTheme": "vscode-icons",
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "terminal.integrated.defaultProfile.windows": "Git Bash",
+  "terminal.integrated.profiles.windows": {
+    "PowerShell": {
+      "source": "PowerShell",
+      "icon": "terminal-powershell"
+    },
+    "Command Prompt": {
+      "path": "C:\\Windows\\System32\\cmd.exe",
+      "args": [],
+      "icon": "terminal-cmd"
+    },
+    "Git Bash": {
+      "path": "D:\\Scoop\\apps\\git\\current\\bin\\bash.exe",
+      "args": ["--login", "-i"],
+      "icon": "terminal-bash"
+    },
+    "Windows PowerShell": {
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "args": [],
+      "icon": "terminal-powershell"
+    }
+  },
+  "terminal.integrated.fontFamily": "JetBrainsMono NFM",
+  "terminal.integrated.fontSize": 13,
+  "terminal.integrated.cursorStyle": "bar",
+  "terminal.integrated.cursorWidth": 2,
+  "terminal.integrated.lineHeight": 1.2,
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "claudeCode.disableLoginPrompt": true,
+  "claudeCode.preferredLocation": "panel",
+  "claudeCodeChat.wsl.enabled": false,
+  "claudeCodeChat.wsl.distro": "Ubuntu",
+  "claudeCodeChat.wsl.nodePath": "",
+  "claudeCodeChat.wsl.claudePath": "/usr/local/bin/claude",
+  "claudeCodeChat.permissions.yoloMode": false,
+  "claudeCodeChat.executable.path": "",
+  "claudeCodeChat.environment.variables": {},
+  "claudeCodeChat.router.enabled": false,
+  "editor.unicodeHighlight.nonBasicASCII": false
+}
