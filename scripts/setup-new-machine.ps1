@@ -60,7 +60,8 @@ function Get-ScoopRoot {
 }
 
 # 交互式多选:列出全部项(标注已装/未装),返回用户选择的未装项
-function Read-Selection([string]$Title, [array]$ItemList, [array]$Installed) {
+# 输入:编号多选(1,3,5-7) | a=全部安装 | l=列举安装命令 | 回车=跳过
+function Read-Selection([string]$Title, [array]$ItemList, [array]$Installed, [string]$CommandTemplate) {
   Write-Host ''
   Write-Host "  $Title" -ForegroundColor Yellow
   $i = 0
@@ -72,10 +73,15 @@ function Read-Selection([string]$Title, [array]$ItemList, [array]$Installed) {
   $pending = @($ItemList | Where-Object { $_ -notin $Installed })
   if ($pending.Count -eq 0) { Write-Host '  全部已安装,无需选择' -ForegroundColor Green; return @() }
   if ($All) { return $pending }   # -All:直接全选,不交互
-  Write-Host "  可安装 $($pending.Count) 项。输入编号(如 1,3,5-7;a=全部,回车=跳过):" -NoNewline
+  Write-Host "  输入:编号多选(如 1,3,5-7) | a=全部安装 | l=列举命令 | 回车=跳过:" -NoNewline
   $raw = Read-Host
   if ([string]::IsNullOrWhiteSpace($raw)) { return @() }
   if ($raw -match '^[aA](ll)?$') { return $pending }
+  if ($raw -match '^[lL](ist)?$') {
+    Write-Host '  安装命令:' -ForegroundColor DarkYellow
+    foreach ($p in $pending) { Write-Host ("    " + ($CommandTemplate -f $p)) -ForegroundColor DarkYellow }
+    return @()
+  }
   $sel = New-Object System.Collections.Generic.List[string]
   foreach ($token in ($raw -split ',')) {
     $token = $token.Trim()
@@ -147,7 +153,7 @@ if (Test-Path $appsFile) {
     $missing = $apps | Where-Object { $_ -notin $installedApps }
     if ($missing) { Write-Host "  安装命令: scoop install $($missing -join ' ')" -ForegroundColor DarkYellow }
   } else {
-    $selApps = Read-Selection 'scoop 应用(输入编号安装)' $apps $installedApps
+    $selApps = Read-Selection 'scoop 应用(编号=a全部/l列举)' $apps $installedApps 'scoop install {0}'
     if ($selApps.Count -gt 0) {
       Write-Host "  开始安装:$($selApps -join ', ')" -ForegroundColor Cyan
       foreach ($a in $selApps) { scoop install $a }
@@ -207,7 +213,7 @@ if (Test-Cmd code) {
         foreach ($e in $missing) { Write-Host "    code --install-extension $e" -ForegroundColor DarkYellow }
       }
     } else {
-      $selExts = Read-Selection 'VS Code 扩展(输入编号安装)' $exts $haveExts
+      $selExts = Read-Selection 'VS Code 扩展(编号=a全部/l列举)' $exts $haveExts 'code --install-extension {0}'
       if ($selExts.Count -gt 0) {
         Write-Host "  开始安装扩展..." -ForegroundColor Cyan
         foreach ($e in $selExts) { code --install-extension $e }
@@ -237,7 +243,7 @@ if (Test-Cmd npm) {
         foreach ($p in $pkgs) { Write-Host "    $p" -ForegroundColor DarkYellow }
         Write-Host "  安装命令: npm install -g $($pkgs -join ' ')" -ForegroundColor DarkYellow
       } else {
-        $selPkgs = Read-Selection 'npm 全局包(输入编号安装)' $pkgs $havePkgs
+        $selPkgs = Read-Selection 'npm 全局包(编号=a全部/l列举)' $pkgs $havePkgs 'npm install -g {0}'
         if ($selPkgs.Count -gt 0) {
           foreach ($p in $selPkgs) { npm install -g $p }
         } else { Write-Host '  跳过' -ForegroundColor DarkGray }

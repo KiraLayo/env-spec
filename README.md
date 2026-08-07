@@ -75,7 +75,8 @@ D:\EnvSpec\scripts\sync-env.ps1 -Detect
 
 ```powershell
 # 前提:已安装 git(或先执行 winget install Git.Git)并已把 EnvSpec 放到 D:\EnvSpec
-# 默认:交互式多选 —— 每类列出编号清单,输入如 1,3,5-7(a=全部,回车=跳过)安装选中项
+# 默认:交互式多选 —— 每类列出编号清单,可多选/全装/列举,由你掌控
+#   输入编号如 1,3,5-7 = 多选安装 | a = 全部安装 | l = 只列举命令 | 回车 = 跳过
 D:\EnvSpec\scripts\setup-new-machine.ps1
 
 # 只列举清单与安装命令,不交互不安装
