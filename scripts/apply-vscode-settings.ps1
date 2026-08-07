@@ -1,10 +1,10 @@
-# 备份并替换 VS Code 用户设置
-$source = "D:\EnvSpec\vscode-settings.json"
+﻿# 备份并替换 VS Code 用户设置
+$src = "D:\EnvSpec\vscode\settings.json"
 $dest = "$env:APPDATA\Code\User\settings.json"
 $backup = "$dest.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 
 Copy-Item $dest $backup -Force
-Copy-Item $source $dest -Force
+Copy-Item $src $dest -Force
 
 Write-Host "✅ 已备份原配置到: $backup"
 Write-Host "✅ 已应用新配置，重启 VS Code 后生效"

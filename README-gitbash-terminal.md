@@ -7,7 +7,7 @@
 
 2. **执行脚本**
    ```powershell
-   D:\EnvSpec\apply-wt-config.ps1
+   D:\EnvSpec\scripts\apply-wt-config.ps1
    ```
 
 3. **重启 Windows Terminal**，即可在标签页下拉中看到 "Git Bash"

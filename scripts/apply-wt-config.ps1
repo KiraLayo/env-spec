@@ -1,8 +1,8 @@
-# Windows Terminal 配置更新脚本
+﻿# Windows Terminal 配置更新脚本
 # 用法:右键 "以管理员身份运行" PowerShell 后执行本脚本
-# 作用:把 D:\EnvSpec\settings.json 应用到 scoop 版 Windows Terminal
+# 作用:把 D:\EnvSpec\windows-terminal\settings.json 应用到 scoop 版 Windows Terminal
 
-$src = "D:\EnvSpec\settings.json"
+$src = "D:\EnvSpec\windows-terminal\settings.json"
 $dest = "D:\Scoop\apps\windows-terminal\current\settings\settings.json"
 
 # 备份原配置(时间戳)

@@ -1,0 +1,11 @@
+# uv 配置(文档化自用户环境变量 UV_*)
+# 生效方式二选一:
+#   1. 放置到 %APPDATA%\uv\uv.toml(uv 自动读取)
+#   2. 或保持用户环境变量 UV_*(当前机器采用此方式)
+# 优先级:环境变量 > uv.toml 文件
+
+cache-dir = "D:\Scoop\persist\uv\cache"
+python-bin-dir = "D:\Scoop\persist\uv\python\shims"
+python-install-dir = "D:\Scoop\persist\uv\python\versions"
+tool-bin-dir = "D:\Scoop\persist\uv\tools\shims"
+tool-dir = "D:\Scoop\persist\uv\tools\versions"
