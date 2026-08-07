@@ -30,11 +30,14 @@ EnvSpec\
 
 ## 配置同步脚本(sync-env.ps1)
 
-覆盖 **10 个配置文件**的双向同步:
+覆盖 **10 个配置文件**的双向同步。**路径全自动检测**(用户名、盘符、scoop 根、Documents 重定向、PS7/PS5.1 profile 位置),换机器/换用户无需改脚本:
 
 ```powershell
 # 拉取(默认):实际生效配置 → EnvSpec,保持仓库 = 当前真相(改完配置后跑)
 D:\EnvSpec\scripts\sync-env.ps1
+
+# 拉取并自动 git 提交(无变更则跳过)
+D:\EnvSpec\scripts\sync-env.ps1 -Commit
 
 # 应用:EnvSpec → 实际位置(新机器/恢复时用)
 D:\EnvSpec\scripts\sync-env.ps1 -Apply
@@ -42,11 +45,14 @@ D:\EnvSpec\scripts\sync-env.ps1 -Apply
 # 应用 + 写回 uv 环境变量(UV_CACHE_DIR 等)
 D:\EnvSpec\scripts\sync-env.ps1 -Apply -SetUvEnv
 
-# 查看全部映射
+# 查看映射 / 自动检测结果(确认路径是否正确解析)
 D:\EnvSpec\scripts\sync-env.ps1 -List
+D:\EnvSpec\scripts\sync-env.ps1 -Detect
 ```
 
-> 脚本内含 `$live` 映射表,换机器时只需更新该表。
+> 检测规则:`SCOOP` 环境变量(默认 `%USERPROFILE%\scoop`)、`$env:USERPROFILE`、`$env:APPDATA`、
+> 用 `pwsh`/`powershell -NoProfile` 探测各 shell 的真实 profile 路径(自动跟随 Documents 重定向)、
+> Windows Terminal 优先 scoop 路径、否则探测商店版路径。
 > 清单类文件(extensions.txt / apps.txt / global-packages.txt)为只读参考,不在同步映射内。
 
 ## 组件要点
