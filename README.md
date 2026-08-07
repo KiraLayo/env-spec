@@ -81,9 +81,10 @@ D:\EnvSpec\scripts\setup-new-machine.ps1
 D:\EnvSpec\scripts\setup-new-machine.ps1 -NodeVersion 22.14.0 -SkipConfirm
 ```
 
-脚本自动完成:安装 git/scoop → 添加 main bucket 镜像 → 按 `scoop\apps.txt` 安装全部应用 →
-设置 `NVM_HOME`/`NVM_SYMLINK` → 安装激活 node → `sync-env.ps1 -Apply -SetUvEnv` 应用全部配置 →
-安装 VS Code 扩展(需先装 VS Code,否则提示)→ 安装 npm 全局包 → 验证。每步幂等、可跳过。
+脚本分工:**自动完成基础设施与配置**(安装 git/scoop、添加 main bucket 镜像与 scoop_repo 换源、设置
+`NVM_HOME`/`NVM_SYMLINK`、应用全部配置与 uv 环境变量、验证),**应用/工具只列举不安装**——
+scoop 应用、node 版本、VS Code 扩展、npm 全局包、uv 全局工具均列出清单并标注已装/未装,
+附上安装命令,由你自行选择安装。每步幂等、可跳过。
 
 **手动方式(逐步执行)**
 
