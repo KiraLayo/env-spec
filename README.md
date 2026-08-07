@@ -71,6 +71,22 @@ D:\EnvSpec\scripts\sync-env.ps1 -Detect
 
 ## 迁移到新电脑
 
+**快速方式(推荐):一条命令自动搭建**
+
+```powershell
+# 前提:已安装 git(或先执行 winget install Git.Git)并已把 EnvSpec 放到 D:\EnvSpec
+# 交互式逐步确认;加 -SkipConfirm 全自动
+D:\EnvSpec\scripts\setup-new-machine.ps1
+# 或指定 node 版本、全自动:
+D:\EnvSpec\scripts\setup-new-machine.ps1 -NodeVersion 22.14.0 -SkipConfirm
+```
+
+脚本自动完成:安装 git/scoop → 添加 main bucket 镜像 → 按 `scoop\apps.txt` 安装全部应用 →
+设置 `NVM_HOME`/`NVM_SYMLINK` → 安装激活 node → `sync-env.ps1 -Apply -SetUvEnv` 应用全部配置 →
+安装 VS Code 扩展(需先装 VS Code,否则提示)→ 安装 npm 全局包 → 验证。每步幂等、可跳过。
+
+**手动方式(逐步执行)**
+
 **第 1 步:准备基础工具**
 ```powershell
 # 安装 git(或直接拷贝 EnvSpec 目录)
