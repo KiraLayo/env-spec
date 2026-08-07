@@ -48,5 +48,10 @@
   "claudeCodeChat.executable.path": "",
   "claudeCodeChat.environment.variables": {},
   "claudeCodeChat.router.enabled": false,
-  "editor.unicodeHighlight.nonBasicASCII": false
+  "editor.unicodeHighlight.nonBasicASCII": false,
+  "[vue]": {
+    "editor.defaultFormatter": "Vue.volar"
+  },
+  "git.openRepositoryInParentFolders": "never",
+  "workbench.browser.openLocalhostLinks": false
 }

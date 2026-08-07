@@ -1,14 +1,18 @@
 # Windows Terminal 配置更新脚本
-Write-Host "===== Windows Terminal 美化配置 =====" -ForegroundColor Cyan
+# 用法:右键 "以管理员身份运行" PowerShell 后执行本脚本
+# 作用:把 D:\EnvSpec\settings.json 应用到 scoop 版 Windows Terminal
 
-# 1. 替换 settings.json
-$srcSettings = "D:\EnvSpec\settings.json"
-$destSettings = "D:\Scoop\apps\windows-terminal\current\settings\settings.json"
-$backup = "$destSettings.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-Copy-Item $destSettings $backup -Force
+$src = "D:\EnvSpec\settings.json"
+$dest = "D:\Scoop\apps\windows-terminal\current\settings\settings.json"
+
+# 备份原配置(时间戳)
+$backup = "$dest.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+Copy-Item $dest $backup -Force
 Write-Host "✅ settings.json 已备份到: $backup" -ForegroundColor Green
-Copy-Item $srcSettings $destSettings -Force
-Write-Host "✅ settings.json 已更新（毛玻璃 + Tokyo Night + 标签颜色 + 分屏快捷键）" -ForegroundColor Green
+
+# 覆盖新配置
+Copy-Item $src $dest -Force
+Write-Host "✅ settings.json 已更新(Catppuccin Mocha + 毛玻璃 + Git Bash 默认 + 分屏快捷键)" -ForegroundColor Green
 
 Write-Host ""
-Write-Host "重启 Windows Terminal 即可看到完整效果！" -ForegroundColor Cyan
+Write-Host "重启 Windows Terminal 即可看到完整效果!" -ForegroundColor Cyan

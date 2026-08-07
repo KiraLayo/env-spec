@@ -1,94 +1,68 @@
 {
     "$help": "https://aka.ms/terminal-documentation",
     "$schema": "https://aka.ms/terminal-profiles-schema",
-    "actions": 
-    [
-        {
-            "command": 
-            {
-                "action": "copy",
-                "singleLine": false
-            },
-            "keys": "ctrl+c"
-        },
-        {
-            "command": "paste",
-            "keys": "ctrl+v"
-        },
-        {
-            "command": "find",
-            "keys": "ctrl+shift+f"
-        },
-        {
-            "command": 
-            {
-                "action": "splitPane",
-                "split": "horizontal"
-            },
-            "keys": "alt+shift+-"
-        },
-        {
-            "command": 
-            {
-                "action": "splitPane",
-                "split": "vertical"
-            },
-            "keys": "alt+shift+\\"
-        },
-        {
-            "command": 
-            {
-                "action": "togglePaneZoom"
-            },
-            "keys": "alt+shift+enter"
-        },
-        {
-            "command": 
-            {
-                "action": "closePane"
-            },
-            "keys": "ctrl+shift+w"
-        },
-        {
-            "command": 
-            {
-                "action": "moveFocus",
-                "direction": "left"
-            },
-            "keys": "alt+left"
-        },
-        {
-            "command": 
-            {
-                "action": "moveFocus",
-                "direction": "right"
-            },
-            "keys": "alt+right"
-        },
-        {
-            "command": 
-            {
-                "action": "moveFocus",
-                "direction": "up"
-            },
-            "keys": "alt+up"
-        },
-        {
-            "command": 
-            {
-                "action": "moveFocus",
-                "direction": "down"
-            },
-            "keys": "alt+down"
-        },
-        {
-            "command": "quakeMode",
-            "keys": "win+`"
-        }
-    ],
+    "actions": [],
     "copyFormatting": "none",
     "copyOnSelect": false,
     "defaultProfile": "{03990a45-37a0-4fc8-a5f5-0ec12443dd25}",
+    "disabledProfileSources": 
+    [
+        "Windows.Terminal.Azure",
+        "Windows.Terminal.PowershellCore",
+        "Windows.Terminal.VisualStudio",
+        "Windows.Terminal.Wsl"
+    ],
+    "keybindings": 
+    [
+        {
+            "id": "Terminal.CopyToClipboard",
+            "keys": "ctrl+c"
+        },
+        {
+            "id": "Terminal.SplitPaneDown",
+            "keys": "alt+shift+minus"
+        },
+        {
+            "id": "Terminal.PasteFromClipboard",
+            "keys": "ctrl+v"
+        },
+        {
+            "id": "Terminal.FindText",
+            "keys": "ctrl+shift+f"
+        },
+        {
+            "id": "Terminal.ClosePane",
+            "keys": "ctrl+shift+w"
+        },
+        {
+            "id": "Terminal.SplitPaneRight",
+            "keys": "alt+shift+\\"
+        },
+        {
+            "id": "Terminal.TogglePaneZoom",
+            "keys": "alt+shift+enter"
+        },
+        {
+            "id": "Terminal.MoveFocusLeft",
+            "keys": "alt+left"
+        },
+        {
+            "id": "Terminal.MoveFocusRight",
+            "keys": "alt+right"
+        },
+        {
+            "id": "Terminal.MoveFocusUp",
+            "keys": "alt+up"
+        },
+        {
+            "id": "Terminal.MoveFocusDown",
+            "keys": "alt+down"
+        },
+        {
+            "id": "Terminal.QuakeMode",
+            "keys": "win+`"
+        }
+    ],
     "newTabMenu": 
     [
         {
@@ -99,18 +73,18 @@
     {
         "defaults": 
         {
+            "antialiasingMode": "grayscale",
+            "colorScheme": "Catppuccin Mocha",
+            "cursorShape": "bar",
             "font": 
             {
                 "face": "JetBrainsMono NFM",
                 "size": 11
             },
-            "useAcrylic": true,
-            "acrylicOpacity": 0.75,
-            "colorScheme": "Catppuccin Mocha",
-            "cursorShape": "bar",
+            "opacity": 75,
             "padding": "10",
             "scrollbarState": "hidden",
-            "antialiasingMode": "grayscale"
+            "useAcrylic": true
         },
         "list": 
         [
@@ -124,28 +98,26 @@
                 "tabColor": "#A6E3A1"
             },
             {
-                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-                "guid": "{86ddca9e-491c-4809-bb5c-5e7f14e2f9bb}",
+                "commandline": "pwsh.exe",
+                "guid": "{5f045696-c80f-465e-b82e-135f43409eaa}",
                 "hidden": false,
-                "name": "PowerShell Admin",
-                "tabColor": "#F38BA8",
                 "elevate": true,
-                "icon": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+                "icon": "ms-appx:///ProfileIcons/pwsh.png",
+                "name": "PowerShell 7 Admin",
+                "startingDirectory": "%USERPROFILE%"
             },
             {
-                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-                "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+                "commandline": "pwsh.exe",
+                "guid": "{8f7fc2c9-b084-5bc6-89f4-82fc0f5d1b6b}",
                 "hidden": false,
-                "name": "Windows PowerShell",
-                "tabColor": "#89B4FA",
-                "icon": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+                "icon": "ms-appx:///ProfileIcons/pwsh.png",
+                "name": "PowerShell 7",
+                "startingDirectory": "%USERPROFILE%"
             },
             {
-                "commandline": "%SystemRoot%\\System32\\cmd.exe",
                 "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
                 "hidden": false,
-                "name": "\u547d\u4ee4\u63d0\u793a\u7b26",
-                "tabColor": "#F9E2AF"
+                "name": "Command Prompt"
             }
         ]
     },
