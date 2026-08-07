@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-新电脑环境搭建脚本 —— 自动完成基础与配置,应用/工具只列举不安装(由你自行选择)。
+新电脑环境搭建脚本 —— 自动完成基础与配置,应用/工具由你交互式多选安装。
 
 .DESCRIPTION
 自动执行(基础设施与配置类):
@@ -9,25 +9,34 @@
   3. 应用 EnvSpec 全部配置:sync-env.ps1 -Apply -SetUvEnv
   4. 验证关键命令
 
-只列举、不安装(给你清单和命令,自己决定装哪些):
-  - scoop 应用清单(scoop\apps.txt,标注已装/未装)
+交互式多选安装(默认模式):
+  - scoop 应用清单(scoop\apps.txt)
   - node 版本(nvm)
   - VS Code 扩展(vscode\extensions.txt)
   - npm 全局包(npm\global-packages.txt)
-  - uv 全局工具(uv tool list)
+  每类列出编号清单(标注已装/未装),输入编号选择,如:1,3,5-7(a=全部,回车=跳过)
 
 .PARAMETER NodeVersion
-建议安装的 node 版本(仅展示在提示中,不自动安装),默认 24.19.0。
+建议安装的 node 版本(默认 24.19.0)。
+
+.PARAMETER ListOnly
+只列举清单与安装命令,不交互、不安装。
+
+.PARAMETER All
+不交互,直接安装所有未安装项(可与 -SkipConfirm 搭配全自动)。
 
 .PARAMETER SkipConfirm
-跳过每一步的 y/N 确认(全自动展示)。
+跳过「应用配置」等 y/N 确认(与 -All 搭配实现全自动)。
 
 .EXAMPLE
-.\scripts\setup-new-machine.ps1
-.\scripts\setup-new-machine.ps1 -SkipConfirm
+.\scripts\setup-new-machine.ps1                      # 交互式多选
+.\scripts\setup-new-machine.ps1 -ListOnly            # 只列举
+.\scripts\setup-new-machine.ps1 -All -SkipConfirm    # 全自动:装全部
 #>
 param(
   [string]$NodeVersion = '24.19.0',
+  [switch]$ListOnly,
+  [switch]$All,
   [switch]$SkipConfirm
 )
 
@@ -37,7 +46,7 @@ $repo = Split-Path -Parent $PSScriptRoot
 function Test-Cmd([string]$Name) { [bool](Get-Command $Name -ErrorAction SilentlyContinue) }
 
 function Confirm-Step([string]$msg) {
-  if ($SkipConfirm) { Write-Host "  [执行] $msg" -ForegroundColor Cyan; return $true }
+  if ($SkipConfirm) { return $true }
   Write-Host "  $msg [Y/n] " -NoNewline
   $r = Read-Host
   return ($r -ne 'n' -and $r -ne 'N')
@@ -50,11 +59,51 @@ function Get-ScoopRoot {
   $s
 }
 
+# 交互式多选:列出全部项(标注已装/未装),返回用户选择的未装项
+function Read-Selection([string]$Title, [array]$ItemList, [array]$Installed) {
+  Write-Host ''
+  Write-Host "  $Title" -ForegroundColor Yellow
+  $i = 0
+  foreach ($item in $ItemList) {
+    $i++
+    $mark = if ($item -in $Installed) { '已装' } else { '未装' }
+    Write-Host ('{0,3}) {1,-30} {2}' -f $i, $item, $mark)
+  }
+  $pending = @($ItemList | Where-Object { $_ -notin $Installed })
+  if ($pending.Count -eq 0) { Write-Host '  全部已安装,无需选择' -ForegroundColor Green; return @() }
+  if ($All) { return $pending }   # -All:直接全选,不交互
+  Write-Host "  可安装 $($pending.Count) 项。输入编号(如 1,3,5-7;a=全部,回车=跳过):" -NoNewline
+  $raw = Read-Host
+  if ([string]::IsNullOrWhiteSpace($raw)) { return @() }
+  if ($raw -match '^[aA](ll)?$') { return $pending }
+  $sel = New-Object System.Collections.Generic.List[string]
+  foreach ($token in ($raw -split ',')) {
+    $token = $token.Trim()
+    if ($token -match '^(\d+)-(\d+)$') {
+      for ($n = [int]$Matches[1]; $n -le [int]$Matches[2]; $n++) {
+        if ($n -ge 1 -and $n -le $ItemList.Count) {
+          $name = $ItemList[$n - 1]
+          if (($name -in $pending) -and ($name -notin $sel)) { $sel.Add($name) }
+        }
+      }
+    } elseif ($token -match '^\d+$') {
+      $n = [int]$token
+      if ($n -ge 1 -and $n -le $ItemList.Count) {
+        $name = $ItemList[$n - 1]
+        if (($name -in $pending) -and ($name -notin $sel)) { $sel.Add($name) }
+      }
+    }
+  }
+  $sel.ToArray()
+}
+
 # 刷新 PATH(新会话环境变量尚未生效)
 $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
 
 Write-Host '==================================================' -ForegroundColor Cyan
-Write-Host '  EnvSpec 新电脑环境搭建(应用只列举,不自动安装)' -ForegroundColor Cyan
+Write-Host '  EnvSpec 新电脑环境搭建(应用交互式多选安装)' -ForegroundColor Cyan
+$mode = if ($ListOnly) { '模式:只列举' } elseif ($All) { '模式:全自动安装' } else { '模式:交互式选择' }
+Write-Host "  $mode" -ForegroundColor Cyan
 Write-Host '==================================================' -ForegroundColor Cyan
 
 # ── 1. git + scoop(基础,自动)──────────────────────────────────────────────
@@ -83,25 +132,30 @@ if ($curRepo -ne 'https://gh-proxy.org/https://github.com/ScoopInstaller/Scoop.g
   Write-Host '  已设置 scoop_repo(gh-proxy 换源)' -ForegroundColor Green
 } else { Write-Host '  scoop_repo 已是 gh-proxy 换源' -ForegroundColor Green }
 
-# ── 2. scoop 应用清单(只列举)──────────────────────────────────────────────
-Write-Host ''; Write-Host '[2/7] scoop 应用清单(自行选择安装)' -ForegroundColor Yellow
+# ── 2. scoop 应用(交互式多选 / 列举 / 全装)────────────────────────────────
+Write-Host ''; Write-Host '[2/7] scoop 应用' -ForegroundColor Yellow
 $appsFile = Join-Path $repo 'scoop\apps.txt'
 if (Test-Path $appsFile) {
-  $installed = @(scoop list 2>$null | Select-Object -ExpandProperty Name)
+  $installedApps = @(scoop list 2>$null | Select-Object -ExpandProperty Name)
   $apps = @(Get-Content $appsFile | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-  foreach ($app in $apps) {
-    $mark = if ($app -in $installed) { '已装' } else { '未装' }
-    '{0,-26} {1}' -f $app, $mark
-  }
-  $missing = $apps | Where-Object { $_ -notin $installed }
-  if ($missing.Count -gt 0) {
-    Write-Host ''
-    Write-Host '  未安装的应用,按需执行:' -ForegroundColor DarkYellow
-    Write-Host "    scoop install $($missing -join ' ')" -ForegroundColor DarkYellow
+  $selApps = @()
+  if ($ListOnly) {
+    $i = 0; foreach ($app in $apps) { $i++
+      $mark = if ($app -in $installedApps) { '已装' } else { '未装' }
+      Write-Host ('{0,3}) {1,-26} {2}' -f $i, $app, $mark)
+    }
+    $missing = $apps | Where-Object { $_ -notin $installedApps }
+    if ($missing) { Write-Host "  安装命令: scoop install $($missing -join ' ')" -ForegroundColor DarkYellow }
+  } else {
+    $selApps = Read-Selection 'scoop 应用(输入编号安装)' $apps $installedApps
+    if ($selApps.Count -gt 0) {
+      Write-Host "  开始安装:$($selApps -join ', ')" -ForegroundColor Cyan
+      foreach ($a in $selApps) { scoop install $a }
+    } else { Write-Host '  跳过' -ForegroundColor DarkGray }
   }
 } else { Write-Host '  缺少 scoop\apps.txt' -ForegroundColor DarkYellow }
 
-# ── 3. nvm 环境变量 + node(环境变量自动,node 只列举)──────────────────────
+# ── 3. nvm 环境变量 + node(环境变量自动,node 交互)────────────────────────
 $scoopRoot = Get-ScoopRoot
 $nvmHome    = Join-Path $scoopRoot 'apps\nvm\current'
 $nvmSymlink = Join-Path $scoopRoot 'persist\nvm\nodejs\nodejs'
@@ -114,38 +168,50 @@ Write-Host "  NVM_SYMLINK = $nvmSymlink(已写入用户环境变量)"
 $env:NVM_HOME = $nvmHome
 $env:NVM_SYMLINK = $nvmSymlink
 if (Test-Cmd nvm) {
-  Write-Host '  已安装 node 版本:'
-  nvm list 2>&1 | ForEach-Object { Write-Host "    $_" }
   $have = nvm list 2>$null | Out-String
+  Write-Host '  已安装 node 版本:'
+  nvm list 2>$null | ForEach-Object { Write-Host "    $_" }
   if ($have -notmatch [regex]::Escape($NodeVersion)) {
-    Write-Host ''
-    Write-Host "  未安装 node $NodeVersion,按需执行:" -ForegroundColor DarkYellow
-    Write-Host "    nvm install $NodeVersion && nvm use $NodeVersion" -ForegroundColor DarkYellow
+    if ($ListOnly) {
+      Write-Host "  安装命令: nvm install $NodeVersion && nvm use $NodeVersion" -ForegroundColor DarkYellow
+    } elseif ($All -or (Confirm-Step "安装并激活 node $NodeVersion?")) {
+      nvm install $NodeVersion
+      nvm use $NodeVersion
+      Write-Host "  已安装并激活 node $NodeVersion" -ForegroundColor Green
+    }
   }
-} else { Write-Host '  nvm 未安装(请先 scoop install nvm)' -ForegroundColor DarkYellow }
+} else { Write-Host '  nvm 未安装(请先在步骤 2 选择 nvm)' -ForegroundColor DarkYellow }
 
 # ── 4. 应用 EnvSpec 配置(自动)─────────────────────────────────────────────
 Write-Host ''; Write-Host '[4/7] 应用 EnvSpec 配置' -ForegroundColor Yellow
 if (Confirm-Step '应用全部配置文件 + uv 环境变量?') {
   & (Join-Path $PSScriptRoot 'sync-env.ps1') -Apply -SetUvEnv
-}
+} else { Write-Host '  跳过' -ForegroundColor DarkGray }
 
-# ── 5. VS Code 扩展(只列举)────────────────────────────────────────────────
-Write-Host ''; Write-Host '[5/7] VS Code 扩展(自行选择安装)' -ForegroundColor Yellow
+# ── 5. VS Code 扩展(交互式多选 / 列举 / 全装)─────────────────────────────
+Write-Host ''; Write-Host '[5/7] VS Code 扩展' -ForegroundColor Yellow
 if (Test-Cmd code) {
   $extFile = Join-Path $repo 'vscode\extensions.txt'
   if (Test-Path $extFile) {
     $exts = @(Get-Content $extFile | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $haveExts = @(code --list-extensions 2>$null)
-    foreach ($ext in $exts) {
-      $mark = if ($ext -in $haveExts) { '已装' } else { '未装' }
-      '{0,-44} {1}' -f $ext, $mark
-    }
-    $missingExts = $exts | Where-Object { $_ -notin $haveExts }
-    if ($missingExts.Count -gt 0) {
-      Write-Host ''
-      Write-Host '  未安装的扩展,按需执行:' -ForegroundColor DarkYellow
-      foreach ($e in $missingExts) { Write-Host "    code --install-extension $e" -ForegroundColor DarkYellow }
+    $selExts = @()
+    if ($ListOnly) {
+      $i = 0; foreach ($ext in $exts) { $i++
+        $mark = if ($ext -in $haveExts) { '已装' } else { '未装' }
+        Write-Host ('{0,3}) {1,-44} {2}' -f $i, $ext, $mark)
+      }
+      $missing = $exts | Where-Object { $_ -notin $haveExts }
+      if ($missing) {
+        Write-Host '  安装命令:' -ForegroundColor DarkYellow
+        foreach ($e in $missing) { Write-Host "    code --install-extension $e" -ForegroundColor DarkYellow }
+      }
+    } else {
+      $selExts = Read-Selection 'VS Code 扩展(输入编号安装)' $exts $haveExts
+      if ($selExts.Count -gt 0) {
+        Write-Host "  开始安装扩展..." -ForegroundColor Cyan
+        foreach ($e in $selExts) { code --install-extension $e }
+      } else { Write-Host '  跳过' -ForegroundColor DarkGray }
     }
   }
 } else {
@@ -153,8 +219,8 @@ if (Test-Cmd code) {
   Write-Host '    winget install Microsoft.VisualStudioCode' -ForegroundColor DarkYellow
 }
 
-# ── 6. npm 全局包 + uv 工具(只列举)────────────────────────────────────────
-Write-Host ''; Write-Host '[6/7] npm 全局包 / uv 工具(自行选择安装)' -ForegroundColor Yellow
+# ── 6. npm 全局包 + uv 工具(交互式多选 / 列举 / 全装)──────────────────────
+Write-Host ''; Write-Host '[6/7] npm 全局包 / uv 工具' -ForegroundColor Yellow
 if (Test-Cmd npm) {
   $gpFile = Join-Path $repo 'npm\global-packages.txt'
   if (Test-Path $gpFile) {
@@ -162,10 +228,20 @@ if (Test-Cmd npm) {
         if ($_ -match '^\s*[+`|\\-]+\s*([@A-Za-z0-9][^\s@]*)(?:@[\d.]+)?') { $Matches[1] }
       } | Where-Object { $_ -and $_ -ne 'npm' })
     if ($pkgs.Count -gt 0) {
-      Write-Host '  npm 全局包清单:'
-      $pkgs | ForEach-Object { Write-Host "    $_" }
-      Write-Host '  按需执行:' -ForegroundColor DarkYellow
-      Write-Host "    npm install -g $($pkgs -join ' ')" -ForegroundColor DarkYellow
+      $havePkgs = @(npm ls -g --depth=0 2>$null | ForEach-Object {
+          if ($_ -match '^\s*[+`|\\-]+\s*([@A-Za-z0-9][^\s@]*)(?:@[\d.]+)?') { $Matches[1] }
+        } | Where-Object { $_ -and $_ -ne 'npm' })
+      $selPkgs = @()
+      if ($ListOnly) {
+        Write-Host '  npm 全局包:' -ForegroundColor DarkYellow
+        foreach ($p in $pkgs) { Write-Host "    $p" -ForegroundColor DarkYellow }
+        Write-Host "  安装命令: npm install -g $($pkgs -join ' ')" -ForegroundColor DarkYellow
+      } else {
+        $selPkgs = Read-Selection 'npm 全局包(输入编号安装)' $pkgs $havePkgs
+        if ($selPkgs.Count -gt 0) {
+          foreach ($p in $selPkgs) { npm install -g $p }
+        } else { Write-Host '  跳过' -ForegroundColor DarkGray }
+      }
     }
   }
 } else { Write-Host '  npm 未就绪(node 安装后可用)' -ForegroundColor DarkYellow }
@@ -180,12 +256,11 @@ if (Test-Cmd uv) {
   $uvTools = @(Get-ChildItem $uvToolBin -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty BaseName)
   if ($uvTools.Count -gt 0) {
     $uvTools | ForEach-Object { Write-Host "    $_" }
-    Write-Host '  安装工具按需执行:' -ForegroundColor DarkYellow
-    Write-Host '    uv tool install <name>' -ForegroundColor DarkYellow
+    Write-Host '  安装命令: uv tool install <name>' -ForegroundColor DarkYellow
   } else {
     Write-Host '    (无)' -ForegroundColor DarkGray
   }
-} else { Write-Host '  uv 未安装(请先 scoop install uv)' -ForegroundColor DarkYellow }
+} else { Write-Host '  uv 未安装(请先在步骤 2 选择 uv)' -ForegroundColor DarkYellow }
 
 # ── 7. 验证 ────────────────────────────────────────────────────────────────
 Write-Host ''; Write-Host '[7/7] 验证' -ForegroundColor Yellow

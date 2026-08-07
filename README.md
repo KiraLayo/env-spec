@@ -75,16 +75,20 @@ D:\EnvSpec\scripts\sync-env.ps1 -Detect
 
 ```powershell
 # 前提:已安装 git(或先执行 winget install Git.Git)并已把 EnvSpec 放到 D:\EnvSpec
-# 交互式逐步确认;加 -SkipConfirm 全自动
+# 默认:交互式多选 —— 每类列出编号清单,输入如 1,3,5-7(a=全部,回车=跳过)安装选中项
 D:\EnvSpec\scripts\setup-new-machine.ps1
-# 或指定 node 版本、全自动:
-D:\EnvSpec\scripts\setup-new-machine.ps1 -NodeVersion 22.14.0 -SkipConfirm
+
+# 只列举清单与安装命令,不交互不安装
+D:\EnvSpec\scripts\setup-new-machine.ps1 -ListOnly
+
+# 全自动:不交互,安装所有未安装项
+D:\EnvSpec\scripts\setup-new-machine.ps1 -All -SkipConfirm
 ```
 
 脚本分工:**自动完成基础设施与配置**(安装 git/scoop、添加 main bucket 镜像与 scoop_repo 换源、设置
-`NVM_HOME`/`NVM_SYMLINK`、应用全部配置与 uv 环境变量、验证),**应用/工具只列举不安装**——
-scoop 应用、node 版本、VS Code 扩展、npm 全局包、uv 全局工具均列出清单并标注已装/未装,
-附上安装命令,由你自行选择安装。每步幂等、可跳过。
+`NVM_HOME`/`NVM_SYMLINK`、应用全部配置与 uv 环境变量、验证);
+**应用/工具由你交互选择安装**(scoop 应用、node 版本、VS Code 扩展、npm 全局包,均标注已装/未装)。
+每步幂等、可跳过。
 
 **手动方式(逐步执行)**
 
